@@ -1278,3 +1278,45 @@ body.bcw-wedding.bcw-template-minimal-editorial .bcw-rsvp-delete{
     gap:2px;
   }
 }
+
+
+/* Admin-only inline RSVP editor */
+body.bcw-wedding.bcw-template-minimal-editorial .bcw-rsvp-edit{
+  margin-top:10px;
+}
+body.bcw-wedding.bcw-template-minimal-editorial .bcw-rsvp-edit summary{
+  cursor:pointer;
+  font-size:11px;
+  font-weight:500;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+body.bcw-wedding.bcw-template-minimal-editorial .bcw-rsvp-edit form{
+  display:grid;
+  gap:10px;
+  margin-top:12px;
+  padding:14px;
+  border:1px solid var(--bcw-line);
+  background:rgba(255,255,255,.28);
+}
+body.bcw-wedding.bcw-template-minimal-editorial .bcw-rsvp-edit label{
+  display:grid;
+  gap:5px;
+  font-size:10px;
+  font-weight:500;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+}
+body.bcw-wedding.bcw-template-minimal-editorial .bcw-rsvp-edit input,
+body.bcw-wedding.bcw-template-minimal-editorial .bcw-rsvp-edit textarea,
+body.bcw-wedding.bcw-template-minimal-editorial .bcw-rsvp-edit select{
+  width:100%!important;
+  min-height:36px;
+  padding:8px 9px!important;
+  border:1px solid var(--bcw-line)!important;
+  background:#fff!important;
+  color:var(--bcw-ink)!important;
+  font:400 12px/1.4 Manrope,Arial,sans-serif!important;
+  text-transform:none!important;
+  letter-spacing:0!important;
+}
