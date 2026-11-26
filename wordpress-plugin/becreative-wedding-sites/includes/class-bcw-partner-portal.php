@@ -125,6 +125,15 @@ class BCW_Partner_Portal {
         echo '<section class="bcw-page-head"><p class="bcw-eyebrow">Panel privado</p><h1 class="bcw-page-title">Confirmaciones.</h1></section>';
         echo '<section class="bcw-portal">';
 
+        if ( isset( $_GET['bcw_rsvp_updated'] ) && current_user_can( 'edit_post', $wedding_id ) ) {
+            $updated = sanitize_key( wp_unslash( $_GET['bcw_rsvp_updated'] ) );
+            if ( '1' === $updated ) {
+                echo '<div class="bcw-rsvp-success"><strong>Confirmación actualizada.</strong></div>';
+            } elseif ( '0' === $updated ) {
+                echo '<div class="bcw-rsvp-error">No se pudo actualizar la confirmación.</div>';
+            }
+        }
+
         if ( isset( $_GET['bcw_rsvp_deleted'] ) && current_user_can( 'edit_post', $wedding_id ) ) {
             $deleted = sanitize_key( wp_unslash( $_GET['bcw_rsvp_deleted'] ) );
             if ( '1' === $deleted ) {
@@ -204,6 +213,50 @@ class BCW_Partner_Portal {
             echo '</dl></details>';
 
             if ( current_user_can( 'edit_post', $wedding_id ) ) {
+                echo '<details class="bcw-rsvp-edit"><summary>Editar respuesta</summary>';
+                echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+                echo '<input type="hidden" name="action" value="bcw_rsvp_update">';
+                echo '<input type="hidden" name="wedding_id" value="' . esc_attr( $wedding_id ) . '">';
+                echo '<input type="hidden" name="response_id" value="' . esc_attr( $row['id'] ) . '">';
+                wp_nonce_field( 'bcw_rsvp_update_' . $wedding_id . '_' . $row['id'], 'bcw_rsvp_update_nonce' );
+
+                echo '<label>Nombre<input type="text" name="guest_name" value="' . esc_attr( $row['guest_name'] ) . '" required></label>';
+                echo '<label>Email<input type="email" name="email" value="' . esc_attr( $row['email'] ) . '"></label>';
+                echo '<label>Asistencia<select name="attendance"><option value="yes"' . selected( $row['attendance'], 'yes', false ) . '>Sí</option><option value="no"' . selected( $row['attendance'], 'no', false ) . '>No</option></select></label>';
+
+                if ( ! empty( $fields['companions'] ) ) {
+                    echo '<label>Acompañantes<textarea name="companions" rows="2">' . esc_textarea( $row['companions'] ) . '</textarea></label>';
+                }
+                if ( ! empty( $fields['children'] ) ) {
+                    echo '<label>Número de niños<input type="number" min="0" max="20" name="children_count" value="' . esc_attr( absint( $row['children_count'] ) ) . '"></label>';
+                }
+                if ( ! empty( $fields['transport'] ) ) {
+                    echo '<label>Transporte<select name="transport"><option value="">—</option><option value="yes"' . selected( $row['transport'], 'yes', false ) . '>Sí</option><option value="no"' . selected( $row['transport'], 'no', false ) . '>No</option></select></label>';
+                }
+                if ( ! empty( $fields['arrival'] ) ) {
+                    echo '<label>Llegada<input type="text" name="arrival" value="' . esc_attr( $row['arrival'] ) . '"></label>';
+                } else {
+                    echo '<input type="hidden" name="arrival" value="' . esc_attr( $row['arrival'] ) . '">';
+                }
+                if ( ! empty( $fields['departure'] ) ) {
+                    echo '<label>Salida<input type="text" name="departure" value="' . esc_attr( $row['departure'] ) . '"></label>';
+                } else {
+                    echo '<input type="hidden" name="departure" value="' . esc_attr( $row['departure'] ) . '">';
+                }
+                if ( ! empty( $fields['allergies'] ) ) {
+                    echo '<label>Alergias / intolerancias<textarea name="allergies" rows="2">' . esc_textarea( $row['allergies'] ) . '</textarea></label>';
+                } else {
+                    echo '<input type="hidden" name="allergies" value="' . esc_attr( $row['allergies'] ) . '">';
+                }
+                if ( ! empty( $fields['special_needs'] ) ) {
+                    echo '<label>Necesidades especiales<textarea name="special_needs" rows="2">' . esc_textarea( $row['special_needs'] ) . '</textarea></label>';
+                } else {
+                    echo '<input type="hidden" name="special_needs" value="' . esc_attr( $row['special_needs'] ) . '">';
+                }
+
+                echo '<button class="bcw-button" type="submit">Guardar cambios</button>';
+                echo '</form></details>';
+
                 echo '<a class="bcw-rsvp-delete" href="' . esc_url( BCW_RSVP::delete_url( $wedding_id, $row['id'] ) ) . '" onclick="return confirm(\'¿Eliminar esta confirmación? Esta acción no se puede deshacer.\');">Eliminar</a>';
             }
             echo '</td>';
