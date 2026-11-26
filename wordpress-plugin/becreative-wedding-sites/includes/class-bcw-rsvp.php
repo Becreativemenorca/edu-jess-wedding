@@ -50,6 +50,7 @@ class BCW_RSVP {
         add_action( 'admin_post_bcw_rsvp_submit', array( __CLASS__, 'handle_submit' ) );
         add_action( 'admin_post_bcw_rsvp_export', array( __CLASS__, 'handle_export' ) );
         add_action( 'admin_post_bcw_rsvp_delete', array( __CLASS__, 'handle_delete' ) );
+        add_action( 'admin_post_bcw_rsvp_update', array( __CLASS__, 'handle_update' ) );
     }
 
     public static function enabled_fields( $wedding_id ) {
@@ -346,6 +347,68 @@ class BCW_RSVP {
         $url = add_query_arg(
             'bcw_rsvp_deleted',
             $deleted ? '1' : '0',
+            BCW_Wedding_Router::url( $wedding_id, 'panel' )
+        );
+
+        wp_safe_redirect( $url );
+        exit;
+    }
+
+    public static function handle_update() {
+        $wedding_id  = isset( $_POST['wedding_id'] ) ? absint( $_POST['wedding_id'] ) : 0;
+        $response_id = isset( $_POST['response_id'] ) ? absint( $_POST['response_id'] ) : 0;
+
+        if (
+            ! $wedding_id
+            || ! $response_id
+            || BCW_Wedding_Post_Type::POST_TYPE !== get_post_type( $wedding_id )
+            || ! current_user_can( 'edit_post', $wedding_id )
+        ) {
+            wp_die( 'No tienes permiso para editar esta confirmación.' );
+        }
+
+        check_admin_referer( 'bcw_rsvp_update_' . $wedding_id . '_' . $response_id, 'bcw_rsvp_update_nonce' );
+
+        $attendance = isset( $_POST['attendance'] ) ? sanitize_key( wp_unslash( $_POST['attendance'] ) ) : '';
+        if ( ! in_array( $attendance, array( 'yes', 'no' ), true ) ) {
+            $attendance = 'yes';
+        }
+
+        $data = array(
+            'guest_name'     => isset( $_POST['guest_name'] ) ? sanitize_text_field( wp_unslash( $_POST['guest_name'] ) ) : '',
+            'email'          => isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '',
+            'attendance'     => $attendance,
+            'companions'     => isset( $_POST['companions'] ) ? sanitize_textarea_field( wp_unslash( $_POST['companions'] ) ) : '',
+            'children_count' => isset( $_POST['children_count'] ) ? min( 20, absint( $_POST['children_count'] ) ) : 0,
+            'arrival'        => isset( $_POST['arrival'] ) ? sanitize_text_field( wp_unslash( $_POST['arrival'] ) ) : '',
+            'departure'      => isset( $_POST['departure'] ) ? sanitize_text_field( wp_unslash( $_POST['departure'] ) ) : '',
+            'allergies'      => isset( $_POST['allergies'] ) ? sanitize_textarea_field( wp_unslash( $_POST['allergies'] ) ) : '',
+            'special_needs'  => isset( $_POST['special_needs'] ) ? sanitize_textarea_field( wp_unslash( $_POST['special_needs'] ) ) : '',
+            'updated_at'     => current_time( 'mysql' ),
+        );
+
+        if ( isset( $_POST['transport'] ) ) {
+            $transport = sanitize_key( wp_unslash( $_POST['transport'] ) );
+            $data['transport'] = in_array( $transport, array( 'yes', 'no', '' ), true ) ? $transport : '';
+        }
+
+        if ( '' === $data['guest_name'] ) {
+            wp_die( 'El nombre del invitado no puede quedar vacío.' );
+        }
+
+        global $wpdb;
+        $updated = $wpdb->update(
+            self::table_name(),
+            $data,
+            array(
+                'id'         => $response_id,
+                'wedding_id' => $wedding_id,
+            )
+        );
+
+        $url = add_query_arg(
+            'bcw_rsvp_updated',
+            false === $updated ? '0' : '1',
             BCW_Wedding_Router::url( $wedding_id, 'panel' )
         );
 
